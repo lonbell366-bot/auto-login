@@ -2,7 +2,6 @@ package me.myauth.mixin;
 
 import me.myauth.MyAuthClient;
 import me.myauth.gui.AccountProxyScreen;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -26,20 +25,24 @@ public abstract class MultiplayerScreenMixin extends Screen {
                 Text.literal("Token & Proxy"),
                 btn -> this.client.setScreen(new AccountProxyScreen(this))
         ).dimensions(8, 6, 95, 20).build());
+
+        this.addDrawable((context, mouseX, mouseY, delta) -> {
+            if (this.client == null) return;
+            String user = this.client.getSession().getUsername();
+            String proxyStatus = MyAuthClient.proxyConfig.isActive()
+                    ? "§a" + MyAuthClient.proxyConfig.type + " (" + MyAuthClient.proxyConfig.host + ")"
+                    : "§7Tắt";
+            context.drawTextWithShadow(
+                    this.textRenderer,
+                    Text.literal("§7Tài khoản: §a" + user + " §8| §7Proxy: " + proxyStatus),
+                    110, 12, 0xFFFFFFFF
+            );
+        });
     }
 
     @Inject(method = "connect(Lnet/minecraft/client/network/ServerInfo;)V", at = @At("HEAD"))
     private void captureServer(ServerInfo entry, CallbackInfo ci) {
         MyAuthClient.lastServerInfo = entry;
         MyAuthClient.lastServerAddress = ServerAddress.parse(entry.address);
-    }
-
-    @Inject(method = "render", at = @At("TAIL"))
-    private void renderAccountStatus(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        String user = this.client.getSession().getUsername();
-        String proxyStatus = MyAuthClient.proxyConfig.isActive()
-                ? "§a" + MyAuthClient.proxyConfig.type + " (" + MyAuthClient.proxyConfig.host + ")"
-                : "§7Tắt";
-        context.drawTextWithShadow(this.textRenderer, Text.literal("§7Tài khoản: §a" + user + " §8| §7Proxy: " + proxyStatus), 110, 12, 0xFFFFFFFF);
     }
 }
