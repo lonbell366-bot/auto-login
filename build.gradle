@@ -20,8 +20,15 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    implementation include("io.netty:netty-handler-proxy:4.1.118.Final")
-    implementation include("io.netty:netty-codec-socks:4.1.118.Final")
+    implementation include("io.netty:netty-handler-proxy:4.2.7.Final")
+    implementation include("io.netty:netty-codec-socks:4.2.7.Final")
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
 }
 
 java {
