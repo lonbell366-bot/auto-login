@@ -130,7 +130,7 @@ public class AccountProxyScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int centerX = this.width / 2;
         String currentAcc = this.client.getSession().getUsername();
-        context.drawCenteredTextWithShadow(this.textRenderer, "§lQUẢN LÝ TOKEN & PROXY - Đang dùng: §a" + currentAcc, centerX, 12, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.statusText, centerX, 60, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§lQUẢN LÝ TOKEN & PROXY - Đang dùng: §a" + currentAcc), centerX, 12, 0xFFFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(this.statusText), centerX, 60, 0xFFFFFFFF);
     }
 }
