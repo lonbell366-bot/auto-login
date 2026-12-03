@@ -1,9 +1,9 @@
+
 package me.myauth.mixin;
 
 import me.myauth.MyAuthClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
@@ -52,8 +52,10 @@ public abstract class HandledScreenMixin<T extends ScreenHandler> {
         MinecraftClient client = MinecraftClient.getInstance();
         long window = client.getWindow().getHandle();
         boolean leftMouseDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean shiftDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
 
-        if (leftMouseDown && Screen.hasShiftDown()) {
+        if (leftMouseDown && shiftDown) {
             if (this.focusedSlot.id != this.lastHoveredSlotId && client.interactionManager != null) {
                 this.lastHoveredSlotId = this.focusedSlot.id;
                 client.interactionManager.clickSlot(
