@@ -7,6 +7,7 @@ import me.myauth.mixin.MinecraftClientAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.session.Session;
 
+import java.lang.reflect.Constructor;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -51,9 +52,13 @@ public class AuthHelper {
                 UUID uuid = parseUndashedUuid(rawUuid);
 
                 MinecraftClient.getInstance().execute(() -> {
-                    applySession(username, uuid, cleanToken);
-                    saveOrUpdateAccount(username, uuid.toString(), cleanToken);
-                    statusCallback.accept("§aĐăng nhập thành công: §f" + username);
+                    try {
+                        applySession(username, uuid, cleanToken);
+                        saveOrUpdateAccount(username, uuid.toString(), cleanToken);
+                        statusCallback.accept("§aĐăng nhập thành công: §f" + username);
+                    } catch (Exception e) {
+                        statusCallback.accept("§cLỗi tạo Session: " + e.getMessage());
+                    }
                 });
             } catch (Exception e) {
                 statusCallback.accept("§cLỗi kết nối: " + e.getMessage());
@@ -61,16 +66,57 @@ public class AuthHelper {
         });
     }
 
-    public static void applySession(String username, UUID uuid, String accessToken) {
-        Session session = new Session(
-                username,
-                uuid,
-                accessToken,
-                Optional.empty(),
-                Optional.empty(),
-                Session.AccountType.MSA
-        );
+    public static void applySession(String username, UUID uuid, String accessToken) throws Exception {
+        Session session = createSession(username, uuid, accessToken);
         ((MinecraftClientAccessor) MinecraftClient.getInstance()).setCustomSession(session);
+    }
+
+    private static Session createSession(String username, UUID uuid, String accessToken) throws Exception {
+        for (Constructor<?> ctor : Session.class.getDeclaredConstructors()) {
+            Class<?>[] paramTypes = ctor.getParameterTypes();
+            if (paramTypes.length < 3) continue;
+
+            Object[] args = new Object[paramTypes.length];
+            int stringCount = 0;
+            boolean matched = true;
+
+            for (int i = 0; i < paramTypes.length; i++) {
+                Class<?> type = paramTypes[i];
+                if (type == String.class) {
+                    if (stringCount == 0) {
+                        args[i] = username;
+                    } else if (stringCount == 1) {
+                        args[i] = accessToken;
+                    } else {
+                        args[i] = "msa";
+                    }
+                    stringCount++;
+                } else if (type == UUID.class) {
+                    args[i] = uuid;
+                } else if (type == Optional.class) {
+                    args[i] = Optional.empty();
+                } else if (type.isEnum()) {
+                    Object[] constants = type.getEnumConstants();
+                    Object chosen = constants.length > 0 ? constants[constants.length - 1] : null;
+                    for (Object c : constants) {
+                        if (((Enum<?>) c).name().equalsIgnoreCase("MSA")) {
+                            chosen = c;
+                            break;
+                        }
+                    }
+                    args[i] = chosen;
+                } else {
+                    matched = false;
+                    break;
+                }
+            }
+
+            if (matched) {
+                ctor.setAccessible(true);
+                return (Session) ctor.newInstance(args);
+            }
+        }
+        throw new IllegalStateException("Không tìm thấy constructor phù hợp cho Session");
     }
 
     private static void saveOrUpdateAccount(String username, String uuid, String token) {
