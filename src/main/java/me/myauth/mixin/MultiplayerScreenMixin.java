@@ -40,6 +40,6 @@ public abstract class MultiplayerScreenMixin extends Screen {
         String proxyStatus = MyAuthClient.proxyConfig.isActive()
                 ? "§a" + MyAuthClient.proxyConfig.type + " (" + MyAuthClient.proxyConfig.host + ")"
                 : "§7Tắt";
-        context.drawTextWithShadow(this.textRenderer, "§7Tài khoản: §a" + user + " §8| §7Proxy: " + proxyStatus, 110, 12, 0xFFFFFF);
+        context.drawTextWithShadow(this.textRenderer, Text.literal("§7Tài khoản: §a" + user + " §8| §7Proxy: " + proxyStatus), 110, 12, 0xFFFFFFFF);
     }
 }
